@@ -565,6 +565,13 @@ export function initYieldReports(opts) {
       else this.open(key);
     },
     build,
+    refreshLenses(vintage) {
+      data.lensVintage = vintage;
+      cache.clear();
+      if (!current) return;
+      current.rep = build(current.key);
+      render();
+    },
     get isOpen() { return !!current; },
     get key() { return current?.key ?? null; },
   };

@@ -371,7 +371,7 @@ function fitAlong(w, s, a, ang, text, cap) {
 // largest site of the same type, so MW and tonnes compare), then the type order in resources.json.
 export const RESOURCE_CATEGORY_RANK = { energy: 0, mineral: 1, agri: 2 };
 
-function prepareResources(res) {
+export function prepareResources(res) {
   if (!res || !Array.isArray(res.items) || !Array.isArray(res.types)) return null;
   const typeById = new Map(res.types.map((t, k) => [t.id, {
     ...t, rank: k, rgb: parseHex(t.color || "#c9a45c"), cat: RESOURCE_CATEGORY_RANK[t.category] ?? 3, max: 0,

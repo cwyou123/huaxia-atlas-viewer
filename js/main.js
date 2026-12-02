@@ -1,5 +1,5 @@
 import { Camera } from "./camera.js";
-import { prepareWorld, applyLens, stateIndex } from "./world.js";
+import { prepareWorld, prepareResources, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
 import { renderTopbar } from "./ui/topbar.js";
@@ -10,8 +10,8 @@ import { openStatePanel } from "./ui/statePanel.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
-import { createMapFallback } from "./render/fallback.js?v=20261202-land";
-import { Minimap } from "./ui/minimap.js?v=20261202-land";
+import { createMapFallback } from "./render/fallback.js";
+import { Minimap } from "./ui/minimap.js";
 import { icon } from "./ui/icon.js";
 import { initSearch } from "./app/search.js";
 import { createEmitter, createHashState, createModes, createUi, createMapToggles } from "./app/api.js";
@@ -39,8 +39,9 @@ async function loadJSON(name, optional = false) {
 const EAGER_DATA = ["infrastructure", "military", "wonders", "trade"];
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
-// render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
-const snapshotModule = import("./render/snapshot.js").catch(() => null);
+const loadExtras = () => Promise.all([
+  loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true),
+]);
 
 const PANEL_W = 394; // city panel width + margins (css #city-panel)
 const TOPBAR_H = 40;
@@ -54,11 +55,17 @@ const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
-    loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
-    loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
+  // Saved thematic and extension views need their data before applying the URL.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const needsExtras = [...hash.keys()].some(key => !["at", "city", "state"].includes(key));
+  const [[world, cities, nation, statesData], extras] = await Promise.all([
+    Promise.all([loadJSON("world"), loadJSON("cities"), loadJSON("nation"), loadJSON("states", true)]),
+    needsExtras ? loadExtras() : null,
   ]);
+  const [lenses, origins, initialResources] = extras || [];
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
+  const sources = origins || [];
+  let resources = initialResources ?? null;
   const w = prepareWorld(world, cities, { resources });
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
@@ -77,7 +84,7 @@ async function main() {
   const modes = createModes(app);
   events.on("mode", () => hideTooltip()); // a stale tooltip must not float over a mode's panels
   let ui = null;
-  const snapshot = await snapshotModule;
+  let snapshot;
 
   const canvas = document.getElementById("map");
   // Keep map composition on one predictable raster path in Chromium, even on high-DPI displays.
@@ -126,7 +133,8 @@ async function main() {
     requestDraw();
     url.schedule();
   }, mapContext, chromeDesktop);
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states });
+  const pediaData = { world, nation, lenses: lensFile, sources, w, resources, states };
+  const pedia = initPedia(pediaData);
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -569,7 +577,7 @@ async function main() {
 
   // --- lens ------------------------------------------------------------------------------------------------------
   const dock = initLensDock({
-    lenses: lensFile, sources: sources || [], w,
+    lenses: lensFile, sources, w,
     onPick: (lens) => setLens(lens),
     onBand: (band) => setBand(band),
   });
@@ -895,19 +903,20 @@ async function main() {
 
   // --- resources toggle + minimap toggle -------------------------------------------------------------------------
   const resBtn = document.getElementById("btn-res");
-  if (resBtn) {
+  function syncResourceButton() {
+    if (!resBtn) return;
     resBtn.hidden = !w.resources;
+    resBtn.classList.toggle("active", state.showResources);
+    resBtn.setAttribute("aria-pressed", String(state.showResources));
+  }
+  if (resBtn) {
     resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>资源</span>`;
-    const sync = () => {
-      resBtn.classList.toggle("active", state.showResources);
-      resBtn.setAttribute("aria-pressed", String(state.showResources));
-    };
     resBtn.onclick = () => {
       state.showResources = !state.showResources;
-      sync();
+      syncResourceButton();
       requestDraw();
     };
-    sync();
+    syncResourceButton();
   }
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
@@ -1245,7 +1254,7 @@ async function main() {
   }
   Object.assign(app, {
     // data. Optional files arrive via loadData(name) (and the "data" event); see docs/DATA_CONTRACTS.md.
-    data: { world, cities, states, nation, lenses: lensFile, resources, sources: sources || [], counties: null },
+    data: { world, cities, states, nation, lenses: lensFile, resources, sources, counties: null },
     loadData,
     loadCounties: () => loadData("counties"),
     w, cam, state, cityById, lensById,
@@ -1337,14 +1346,37 @@ async function main() {
   dock.render(null, null);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
-  // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
-  // (A timer backs up the frame callback, which never fires while the page is in a background tab.)
-  let eagerKicked = false;
-  const kickEager = () => { if (!eagerKicked) { eagerKicked = true; EAGER_DATA.forEach((n) => loadData(n)); } };
-  requestAnimationFrame(() => setTimeout(kickEager, 0));
-  setTimeout(kickEager, 400);
-  // Extensions load after the first frame is on its way; a missing extension folder is fine.
-  installExtensions(app);
+  async function finishStartup() {
+    import("./render/snapshot.js").then(module => { snapshot = module; }).catch(() => {});
+    if (!extras) {
+      const [lenses, origins, data] = await loadExtras();
+      if (Array.isArray(lenses?.lenses)) {
+        lensFile.groups = lenses.groups;
+        lensFile.vintage = lenses.vintage;
+        for (const lens of lenses.lenses) {
+          lensFile.lenses.push(lens);
+          lensById.set(lens.id, lens);
+        }
+      }
+      if (Array.isArray(origins)) sources.push(...origins);
+      resources = app.data.resources = pediaData.resources = data;
+      w.resources = prepareResources(resources);
+      state.showResources = !!w.resources;
+      syncResourceButton();
+      dock.refreshLenses();
+      reports.refreshLenses(lensFile.vintage);
+      pedia.refreshData();
+      const linkedLens = lensById.get(url.value("lens"));
+      if (linkedLens) app.setLens(linkedLens);
+      requestDraw();
+    }
+    EAGER_DATA.forEach(name => loadData(name));
+    await installExtensions(app);
+  }
+  // Give the map a frame before requesting feature data, including when opened in a background tab.
+  const startFeatures = () => finishStartup().catch(console.error);
+  if (document.hidden) setTimeout(startFeatures, 0);
+  else requestAnimationFrame(() => setTimeout(startFeatures, 0));
 }
 
 main().catch((err) => {

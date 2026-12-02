@@ -83,9 +83,12 @@ export function initLensDock(opts) {
   const legend = document.getElementById("legend");
   let active = null;
   let band = null;
-  let recent = (loadRecent() || DEFAULT_RECENT).filter((id) => byId.has(id));
-  for (const l of lenses) if (recent.length < 3 && !recent.includes(l.id)) recent.push(l.id);
-  recent = recent.slice(0, 3);
+  let recent = initialRecent();
+  function initialRecent() {
+    const saved = (loadRecent() || DEFAULT_RECENT).filter((id) => byId.has(id));
+    for (const l of lenses) if (saved.length < 3 && !saved.includes(l.id)) saved.push(l.id);
+    return saved.slice(0, 3);
+  }
   let restoreFocus = null;
   const histCache = new Map();
 
@@ -444,6 +447,12 @@ export function initLensDock(opts) {
   window.addEventListener("resize", () => drawHist());
 
   return {
+    refreshLenses() {
+      byId.clear();
+      for (const lens of lenses) byId.set(lens.id, lens);
+      recent = initialRecent();
+      this.render(active, band);
+    },
     // Called by main whenever the lens changes (band is reset by main at the same time).
     render(lens, b = null) {
       active = lens;

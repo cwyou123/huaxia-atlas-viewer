@@ -10,12 +10,8 @@ export function createMapFallback(canvas, w, cam, ocean, requestDraw, primary, i
   terrain.setAttribute("width", "100%");
   terrain.setAttribute("height", "100%");
   terrain.setAttribute("preserveAspectRatio", "none");
-  if (primary) {
-    root.style.backgroundImage = 'url("data/terrain-overview.webp")';
-    root.style.backgroundRepeat = "no-repeat";
-  } else {
-    root.append(terrain);
-  }
+  terrain.dataset.terrainOverview = "";
+  root.append(terrain);
   const shade = document.createElementNS(SVG, "svg");
   const shadePath = document.createElementNS(SVG, "path");
   if (primary) {
@@ -109,7 +105,7 @@ export function createMapFallback(canvas, w, cam, ocean, requestDraw, primary, i
   let retryView, failures = 0;
 
   function draw() {
-    if (!primary && colors !== w.colors) {
+    if (colors !== w.colors) {
       const paths = new Map();
       const { grid } = w;
       for (let i = 0; i < grid.size; i++) {
@@ -130,11 +126,6 @@ export function createMapFallback(canvas, w, cam, ocean, requestDraw, primary, i
       }));
     }
     colors = w.colors;
-    if (primary) {
-      const [x, y] = cam.toScreen(0, 0);
-      root.style.backgroundPosition = x + "px " + y + "px";
-      root.style.backgroundSize = w.raw.width * cam.scale + "px " + w.raw.height * cam.scale + "px";
-    }
     if (marks) position(marks.image, marks.vp);
     const view = cam.view();
     let covered = false;
@@ -147,8 +138,7 @@ export function createMapFallback(canvas, w, cam, ocean, requestDraw, primary, i
         covered = view.x0 >= vp.x0 && view.y0 >= vp.y0 && view.x1 <= vp.x1 && view.y1 <= vp.y1;
       }
     }
-    if (primary) return;
-    terrain.toggleAttribute("hidden", covered);
+    terrain.style.display = covered ? "none" : "";
     if (!covered) {
       const viewBox = `${view.x0} ${view.y0} ${view.x1 - view.x0} ${view.y1 - view.y0}`;
       if (terrain.getAttribute("viewBox") !== viewBox) terrain.setAttribute("viewBox", viewBox);

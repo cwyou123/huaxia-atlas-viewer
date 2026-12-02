@@ -23,7 +23,7 @@ export class Minimap {
       Object.assign(viewBox.style, { position: "absolute", pointerEvents: "none", border: "1.5px solid #ffe9a8" });
       const frame = document.createElement("div");
       Object.assign(frame.style, { position: "absolute", left: "5px", top: "5px", width: this.cssW+"px", height: this.cssH+"px",
-        overflow: "hidden", pointerEvents: "none", background: 'url("data/terrain-overview.webp") center / 100% 100%' });
+        overflow: "hidden", pointerEvents: "none", background: "#0d2a47 center / 100% 100%" });
       frame.append(viewBox);
       canvas.after(frame);
       this.frame = frame;
@@ -54,23 +54,17 @@ export class Minimap {
   rebuild() {
     const g = this.w.grid;
     if (this.imageMode) {
-      const land = this.w.raw.owner.findIndex(owner => owner >= 0);
-      const background = 'url("data/terrain-overview.webp")';
-      if (this.w.rgb[land] === this.w.terrainColors[land]) {
-        this.frame.style.backgroundImage = background;
-      } else {
-        // Encode the current lens directly from its colours, independently of canvas readback.
-        const paths = new Map();
-        for (let i = 0; i < g.size; i++) {
-          const x = Math.round((g.cx(i) - g.W / 2) * this.k);
-          const y = Math.round((g.cy(i) - g.H / 2) * this.k);
-          const width = Math.ceil(g.W * this.k) + 1, height = Math.ceil(g.H * this.k) + 1;
-          const colour = this.w.colors[i];
-          paths.set(colour, (paths.get(colour) || "") + `M${x} ${y}h${width}v${height}h-${width}z`);
-        }
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.cssW} ${this.cssH}">${Array.from(paths, ([fill,d]) => `<path fill="${fill}" d="${d}"/>`).join("")}</svg>`;
-        this.frame.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}"), ${background}`;
+      const paths = new Map();
+      for (let i = 0; i < g.size; i++) {
+        if (this.w.water[i]) continue;
+        const x = Math.round((g.cx(i) - g.W / 2) * this.k);
+        const y = Math.round((g.cy(i) - g.H / 2) * this.k);
+        const width = Math.ceil(g.W * this.k) + 1, height = Math.ceil(g.H * this.k) + 1;
+        const colour = this.w.colors[i];
+        paths.set(colour, (paths.get(colour) || "") + `M${x} ${y}h${width}v${height}h-${width}z`);
       }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.cssW} ${this.cssH}">${Array.from(paths, ([fill,d]) => `<path fill="${fill}" d="${d}"/>`).join("")}</svg>`;
+      this.frame.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       this.sig = "";
       this.canvas.style.opacity = "";
       this.draw();

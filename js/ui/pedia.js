@@ -44,10 +44,13 @@ export function initPedia(data) {
     "来源": () => `${h2("pedia","📖","来源")}${data.sources.map(src=>`<h4>${esc(src.title)}</h4><p>${esc(src.description)}<br><span class="muted">${esc(src.publisher)} · ${esc(src.license)} · ${esc(src.vintage)} · <a href="${esc(src.homepage)}" target="_blank" rel="noopener">原始来源</a></span></p><table>${(src.files||[]).map(f=>`<tr><td><code>${esc(f.url)}</code>${f.sha256?`<br><small>SHA-256 ${esc(f.sha256)}</small>`:""}</td><td>${f.bytes?(f.bytes/1e6).toFixed(1)+" MB":"公开页面"}</td></tr>`).join("")}</table>`).join("")}`,
   };
 
+  const refresh = (name) => {
+    body.innerHTML = pages[name]();
+  };
   const show = (name) => {
     name = ({"About this map":"关于地图",Yields:"产出",States:"省区",Terrain:"地形",Lenses:"专题",Resources:"资源",Sources:"来源"})[name] || name;
     if (!pages[name]) name = "关于地图";
-    body.innerHTML = pages[name]();
+    refresh(name);
     body.scrollTop = 0;
     nav.querySelectorAll("button").forEach((b) => {
       const on = b.dataset.page === name;
@@ -87,6 +90,10 @@ export function initPedia(data) {
       (nav.querySelector("button.active") || card.querySelector("[data-close]"))?.focus();
     },
     close,
+    refreshData() {
+      const page = nav.querySelector("button.active")?.dataset.page;
+      if (!modal.hidden && ["专题", "资源", "来源"].includes(page)) refresh(page);
+    },
     get isOpen() {
       return !modal.hidden;
     },
