@@ -1,0 +1,1 @@
+{"version":1,"vintage":{"fema":"暂无可比灾害行政声明数据","noaa":"暂无可比灾害损失统计"},"sources":["quakes"],"fema":{"types":[],"states":{},"counties":{"columns":["geoid","total"],"rows":[]},"recent":[],"rule":"地震记录见专题镜头，灾害行政声明与经济损失暂无可比输入。"},"noaa":null}

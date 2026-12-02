@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>华夏中国 · 山河文明图志</title>
+  <meta name="description" content="真实中国地理与公开统计，六边形地图、城市视图、顾问与数据探索。">
+  <meta name="theme-color" content="#131e2a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%232a4d8f'/%3E%3Cpath fill='%23f8f0d8' d='M32 14l4.9 11.3 12.2 1.1-9.3 8.1 2.8 12-10.6-6.4-10.6 6.4 2.8-12-9.3-8.1 12.2-1.1z'/%3E%3C/svg%3E">
+  <!-- Social cards. Crawlers need absolute URLs: if you host your own copy, change https://karpathy.ai/usaciv/ to its address
+       (og:url, og:image, twitter:image, canonical). og-image.png is a 1200x630 render of the home view. -->
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="data/terrain-overview.webp">
+<style>#map.map-input-only { opacity: 0 !important; }</style>
+<script type="importmap">{"imports":{"./js/app/api.js":"./js/app/api.js?v=3ef4d0dd183e","./js/app/help.js":"./js/app/help.js?v=6758ffbcc7d8","./js/app/search.js":"./js/app/search.js?v=bb57068e247d","./js/app/share.js":"./js/app/share.js?v=a7395d28f017","./js/app/urlstate.js":"./js/app/urlstate.js?v=a418c5b7214f","./js/camera.js":"./js/camera.js?v=6621466c810c","./js/color.js":"./js/color.js?v=1b53461b7c92","./js/ext/advisors/core/charts.js":"./js/ext/advisors/core/charts.js?v=ee82f234b267","./js/ext/advisors/core/data.js":"./js/ext/advisors/core/data.js?v=76c2d8857e21","./js/ext/advisors/core/emblems.js":"./js/ext/advisors/core/emblems.js?v=6e8890cff35b","./js/ext/advisors/core/fmt.js":"./js/ext/advisors/core/fmt.js?v=2739884e25b2","./js/ext/advisors/core/frame.js":"./js/ext/advisors/core/frame.js?v=2d63d006d9b4","./js/ext/advisors/core/lenses.js":"./js/ext/advisors/core/lenses.js?v=30f54d45b4c9","./js/ext/advisors/core/link.js":"./js/ext/advisors/core/link.js?v=f7247f58c16c","./js/ext/advisors/core/scatter.js":"./js/ext/advisors/core/scatter.js?v=801aa948405f","./js/ext/advisors/core/table.js":"./js/ext/advisors/core/table.js?v=26825134bd35","./js/ext/advisors/core/util.js":"./js/ext/advisors/core/util.js?v=9a3eadd35a55","./js/ext/advisors/core/view.js":"./js/ext/advisors/core/view.js?v=7dbb05f9c2fe","./js/ext/advisors/index.js":"./js/ext/advisors/index.js?v=a4735efd5801","./js/ext/advisors/views/commerce.js":"./js/ext/advisors/views/commerce.js?v=b3f612cc9fa0","./js/ext/advisors/views/culture.js":"./js/ext/advisors/views/culture.js?v=354f0472b839","./js/ext/advisors/views/economy.js":"./js/ext/advisors/views/economy.js?v=99dad676db59","./js/ext/advisors/views/energy.js":"./js/ext/advisors/views/energy.js?v=3afbcb94fbeb","./js/ext/advisors/views/explorer.js":"./js/ext/advisors/views/explorer.js?v=f592e3270650","./js/ext/advisors/views/knowledge.js":"./js/ext/advisors/views/knowledge.js?v=7831357f1958","./js/ext/advisors/views/land.js":"./js/ext/advisors/views/land.js?v=e10af04edb77","./js/ext/advisors/views/military.js":"./js/ext/advisors/views/military.js?v=d54909782c2c","./js/ext/advisors/views/people.js":"./js/ext/advisors/views/people.js?v=c5845059c70b","./js/ext/advisors/views/prosperity.js":"./js/ext/advisors/views/prosperity.js?v=26781703c1f3","./js/ext/cityView/bannerFocus.js":"./js/ext/cityView/bannerFocus.js?v=a351af5f917d","./js/ext/cityView/charts.js":"./js/ext/cityView/charts.js?v=05f30a42189e","./js/ext/cityView/citizens.js":"./js/ext/cityView/citizens.js?v=b3eb8487d865","./js/ext/cityView/districts.js":"./js/ext/cityView/districts.js?v=540af53688be","./js/ext/cityView/figures.js":"./js/ext/cityView/figures.js?v=e5ca4fd4b659","./js/ext/cityView/fmt.js":"./js/ext/cityView/fmt.js?v=4223fa087f39","./js/ext/cityView/index.js":"./js/ext/cityView/index.js?v=d98c1e51045e","./js/ext/cityView/mapLayer.js":"./js/ext/cityView/mapLayer.js?v=b072970eed80","./js/ext/cityView/model.js":"./js/ext/cityView/model.js?v=93cc97656c03","./js/ext/cityView/screen.js":"./js/ext/cityView/screen.js?v=aa3dcd0b4406","./js/ext/index.js":"./js/ext/index.js?v=9ddc364e9201","./js/ext/layers/index.js":"./js/ext/layers/index.js?v=acac5897a143","./js/ext/layers/layers.js":"./js/ext/layers/layers.js?v=f8837f2c93bb","./js/ext/layers/model.js":"./js/ext/layers/model.js?v=a163da0b0047","./js/ext/layers/tips.js":"./js/ext/layers/tips.js?v=fb9926568929","./js/format.js":"./js/format.js?v=4f3beb356d64","./js/hex.js":"./js/hex.js?v=0a7e4af8d321","./js/icons.js":"./js/icons.js?v=1c541912e75b","./js/main.js":"./js/main.js?v=0b0037523d0a","./js/render/art/city.js":"./js/render/art/city.js?v=aa9feeeeec61","./js/render/art/improvements.js":"./js/render/art/improvements.js?v=eb68bb5c17a8","./js/render/art/lod.js":"./js/render/art/lod.js?v=662f0ff0ad0e","./js/render/art/people.js":"./js/render/art/people.js?v=aad962aa7adf","./js/render/art/sites.js":"./js/render/art/sites.js?v=78cadb86e0df","./js/render/art/sprites.js":"./js/render/art/sprites.js?v=ddf78c4233f6","./js/render/art/terrain.js":"./js/render/art/terrain.js?v=db47efc9af9e","./js/render/art/water.js":"./js/render/art/water.js?v=e3ce02f61f5c","./js/render/banners.js":"./js/render/banners.js?v=53a7990506ef","./js/render/fallback.js":"./js/render/fallback.js?v=0d92ea47fc0d","./js/render/map.js":"./js/render/map.js?v=0f5a9476e334","./js/render/overlays.js":"./js/render/overlays.js?v=60022c58b364","./js/render/snapshot.js":"./js/render/snapshot.js?v=7160287d0106","./js/terrain.js":"./js/terrain.js?v=d5c2d2d341a7","./js/ui/cityPanel.js":"./js/ui/cityPanel.js?v=34dcff5ec4d9","./js/ui/icon.js":"./js/ui/icon.js?v=782e994954ec","./js/ui/infoPanel.js":"./js/ui/infoPanel.js?v=c60e0b750ef7","./js/ui/lenses.js":"./js/ui/lenses.js?v=144e4d181f23","./js/ui/minimap.js":"./js/ui/minimap.js?v=4fbfd23b4051","./js/ui/pedia.js":"./js/ui/pedia.js?v=8ff6cb3f96e6","./js/ui/statePanel.js":"./js/ui/statePanel.js?v=3dd2edb09c5f","./js/ui/tooltip.js":"./js/ui/tooltip.js?v=b3a9736e4129","./js/ui/topbar.js":"./js/ui/topbar.js?v=8bfa7932a550","./js/ui/yieldReport.js":"./js/ui/yieldReport.js?v=36d90e15e95f","./js/world.js":"./js/world.js?v=5bc154b5559f"}}</script>
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand" title="华夏中国"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">华夏中国</span></div>
+    <div id="yields" class="yields" aria-label="全国产出"></div>
+    <div class="spacer"></div>
+    <div class="search" role="search">
+      <span class="search-ic" aria-hidden="true"></span>
+      <input id="search-input" type="search" placeholder="搜索城市与省区" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="搜索城市与省区（/ 或 Ctrl K）">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <div id="turn" class="turn"></div>
+    <div class="tb-buttons">
+      <button id="btn-share" class="btn" aria-haspopup="dialog" aria-expanded="false" aria-label="分享当前视图" title="分享链接或下载地图图片"></button>
+      <button id="btn-help" class="btn btn-icon" aria-label="键盘与鼠标操作帮助" title="帮助（?）"></button>
+      <button id="btn-pedia" class="btn" aria-label="打开百科" title="指标口径及原始来源"></button>
+    </div>
+  </header>
+
+  <canvas id="map" role="img" aria-label="中国六边形地图"></canvas>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <aside id="city-panel" class="panel" hidden role="region" aria-label="详情"></aside>
+
+  <div id="lens-area">
+    <div id="lens-picker" class="panel lens-picker" hidden role="dialog" aria-label="选择专题"></div>
+    <div id="legend" class="panel legend" hidden role="group" aria-label="专题图例"></div>
+    <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="地图专题">
+      <button id="btn-res" class="lens-btn res-toggle" aria-pressed="true" aria-label="资源图层（R）" title="显示或隐藏资源（R）" hidden></button>
+      <div id="lens-quick" class="lens-quick"></div>
+      <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
+    </div>
+  </div>
+
+  <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="小地图，点击跳转" role="img"></canvas></div>
+  <button id="btn-minimap" class="panel minimap-toggle" aria-pressed="false" aria-controls="minimap-wrap" aria-label="显示小地图"></button>
+
+  <div id="search-results" class="panel search-results" role="listbox" aria-label="搜索结果" hidden></div>
+  <div id="share-pop" class="panel share-pop" role="dialog" aria-label="分享" hidden></div>
+  <div id="yield-report" class="panel yield-report" role="dialog" aria-label="全国统计报告" tabindex="-1" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="pedia" class="modal" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-label="百科">
+      <button class="close icon-btn" data-close aria-label="关闭百科">✕</button>
+      <nav id="pedia-nav" aria-label="百科栏目"></nav>
+      <article id="pedia-body"></article>
+    </div>
+  </div>
+
+  <div id="help" class="modal" hidden>
+    <div class="help-card panel" role="dialog" aria-modal="true" aria-labelledby="help-title"></div>
+  </div>
+
+  <div id="loading">正在绘制华夏山河…</div>
+  <script type="module" src="js/main.js?v=20261202-shade"></script>
+</body>
+</html>
